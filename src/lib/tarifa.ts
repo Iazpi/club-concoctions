@@ -1,6 +1,6 @@
-import imgAguaP from "@/assets/productos/agua-p.webp";
-import imgAguaG from "@/assets/productos/agua-g.webp";
-import imgRefresco from "@/assets/productos/refresco.webp";
+import imgAguaP from "@/assets/productos/agua-pequena-real.webp.asset.json";
+import imgAguaG from "@/assets/productos/agua-grande-real.webp.asset.json";
+import imgRefresco from "@/assets/productos/refresco-real.webp.asset.json";
 import imgZumo from "@/assets/productos/zumo-real.webp.asset.json";
 import imgGaseosa from "@/assets/productos/gaseosa.webp";
 import imgCafe from "@/assets/productos/cafe.webp";
@@ -33,9 +33,9 @@ import imgEncurtidos from "@/assets/productos/encurtidos.webp";
 
 /** Foto de producto por consumición (id de producto → imagen). */
 export const FOTOS: Record<string, string> = {
-  "agua-p": imgAguaP,
-  "agua-g": imgAguaG,
-  refresco: imgRefresco,
+  "agua-p": imgAguaP.url,
+  "agua-g": imgAguaG.url,
+  refresco: imgRefresco.url,
   zumo: imgZumo.url,
   gaseosa: imgGaseosa,
   cafe: imgCafe,
