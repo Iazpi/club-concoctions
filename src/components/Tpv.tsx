@@ -1,5 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { CATEGORIAS, FOTOS, eur, type Producto } from "@/lib/tarifa";
+import { useProducts } from "@/lib/store";
+
+// TPV ids that differ from the Tarifa (catalog) ids
+const ID_TARIFA: Record<string, string> = {
+  "agua-p": "agua-peq",
+  "agua-g": "agua-gr",
+  "botella-casa": "bot-casa",
+  "botella-premium": "bot-premium",
+};
 
 type Linea = { producto: Producto; unidades: number };
 type Tarifa = "no-socio" | "socio";
@@ -88,11 +97,17 @@ export function Tpv({ onClose }: { onClose?: () => void }) {
   );
 
   const categoria = CATEGORIAS.find((c) => c.id === categoriaId) ?? CATEGORIAS[0]!;
-  const precioDe = (p: Producto) => (tarifa === "socio" ? p.precioSocio : p.precio);
+  const productosTarifa = useProducts();
+  // Los precios del apartado Tarifas prevalecen; el TPV solo usa los suyos si el producto no existe allí.
+  const precioDe = (p: Producto) => {
+    const t = productosTarifa.find((x) => x.id === (ID_TARIFA[p.id] ?? p.id));
+    if (t) return tarifa === "socio" ? t.socio : t.noSocio;
+    return tarifa === "socio" ? p.precioSocio : p.precio;
+  };
 
   const total = useMemo(
     () => lineas.reduce((acc, l) => acc + precioDe(l.producto) * l.unidades, 0),
-    [lineas, tarifa],
+    [lineas, tarifa, productosTarifa],
   );
   const unidades = lineas.reduce((acc, l) => acc + l.unidades, 0);
 
