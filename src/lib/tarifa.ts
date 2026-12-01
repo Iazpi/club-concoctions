@@ -1,7 +1,7 @@
 import imgAguaP from "@/assets/productos/agua-p.webp";
 import imgAguaG from "@/assets/productos/agua-g.webp";
 import imgRefresco from "@/assets/productos/refresco.webp";
-import imgZumo from "@/assets/productos/zumo.webp";
+import imgZumo from "@/assets/productos/zumo-real.webp.asset.json";
 import imgGaseosa from "@/assets/productos/gaseosa.webp";
 import imgCafe from "@/assets/productos/cafe.webp";
 import imgCafeLicor from "@/assets/productos/cafe-licor.webp";
@@ -36,7 +36,7 @@ export const FOTOS: Record<string, string> = {
   "agua-p": imgAguaP,
   "agua-g": imgAguaG,
   refresco: imgRefresco,
-  zumo: imgZumo,
+  zumo: imgZumo.url,
   gaseosa: imgGaseosa,
   cafe: imgCafe,
   "cafe-licor": imgCafeLicor,
