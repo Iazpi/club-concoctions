@@ -7,7 +7,7 @@ import imgCafe from "@/assets/productos/cafe.webp";
 import imgCafeLicor from "@/assets/productos/cafe-licor.webp";
 import imgCana from "@/assets/productos/cana.webp";
 import imgCanon from "@/assets/productos/canon.webp";
-import imgBotellin from "@/assets/productos/botellin.webp";
+import imgBotellin from "@/assets/productos/botellin-real.webp.asset.json";
 import imgAlhambra from "@/assets/productos/alhambra-real.webp.asset.json";
 import imgSidra from "@/assets/productos/sidra-real.webp.asset.json";
 import imgCopaVino from "@/assets/productos/copa-vino.webp";
@@ -42,7 +42,7 @@ export const FOTOS: Record<string, string> = {
   "cafe-licor": imgCafeLicor,
   cana: imgCana,
   canon: imgCanon,
-  botellin: imgBotellin,
+  botellin: imgBotellin.url,
   alhambra: imgAlhambra.url,
   sidra: imgSidra.url,
   "copa-vino": imgCopaVino,
