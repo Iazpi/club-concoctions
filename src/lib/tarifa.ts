@@ -23,7 +23,7 @@ import imgCubataPremium from "@/assets/productos/cubata-premium.webp";
 import imgPacharan from "@/assets/productos/pacharan.webp";
 import imgChupito from "@/assets/productos/chupito.webp";
 import imgChupitoPremium from "@/assets/productos/chupito-premium.webp";
-import imgCava from "@/assets/productos/cava.webp";
+import imgCava from "@/assets/productos/cava-real.webp.asset.json";
 import imgTaittinger from "@/assets/productos/taittinger-real.webp.asset.json";
 import imgVeuve from "@/assets/productos/veuve-real.webp.asset.json";
 import imgPatatas from "@/assets/productos/patatas.webp";
@@ -58,7 +58,7 @@ export const FOTOS: Record<string, string> = {
   pacharan: imgPacharan,
   chupito: imgChupito,
   "chupito-premium": imgChupitoPremium,
-  cava: imgCava,
+  cava: imgCava.url,
   taittinger: imgTaittinger.url,
   veuve: imgVeuve.url,
   patatas: imgPatatas,
