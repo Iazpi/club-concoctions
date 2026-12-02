@@ -12,7 +12,7 @@ import imgAlhambra from "@/assets/productos/alhambra-real.webp.asset.json";
 import imgSidra from "@/assets/productos/sidra-real.webp.asset.json";
 import imgCopaVino from "@/assets/productos/copa-vino-real.webp.asset.json";
 import imgBotellaCasa from "@/assets/productos/botella-casa-real.webp.asset.json";
-import imgBotellaPremium from "@/assets/productos/botella-premium.webp";
+import imgBotellaPremium from "@/assets/productos/botella-premium-real.webp.asset.json";
 import imgBotellaInurrieta400 from "@/assets/productos/botella-inurrieta-400.webp";
 import imgTintoVerano from "@/assets/productos/tinto-verano.webp";
 import imgCalimocho from "@/assets/productos/calimocho.webp";
@@ -47,7 +47,7 @@ export const FOTOS: Record<string, string> = {
   sidra: imgSidra.url,
   "copa-vino": imgCopaVino.url,
   "botella-casa": imgBotellaCasa.url,
-  "botella-premium": imgBotellaPremium,
+  "botella-premium": imgBotellaPremium.url,
   "botella-inurrieta-400": imgBotellaInurrieta400,
   "tinto-verano": imgTintoVerano,
   calimocho: imgCalimocho,
