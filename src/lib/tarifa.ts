@@ -2,8 +2,8 @@ import imgAguaP from "@/assets/productos/agua-pequena-real.webp.asset.json";
 import imgAguaG from "@/assets/productos/agua-grande-real.webp.asset.json";
 import imgRefresco from "@/assets/productos/refresco-real.webp.asset.json";
 import imgZumo from "@/assets/productos/zumo-real.webp.asset.json";
-import imgGaseosa from "@/assets/productos/gaseosa.webp";
-import imgCafe from "@/assets/productos/cafe.webp";
+import imgGaseosa from "@/assets/productos/gaseosa-real.webp.asset.json";
+import imgCafe from "@/assets/productos/cafe-real.webp.asset.json";
 import imgCafeLicor from "@/assets/productos/cafe-licor.webp";
 import imgCana from "@/assets/productos/cana.webp";
 import imgCanon from "@/assets/productos/canon.webp";
@@ -17,7 +17,7 @@ import imgBotellaInurrieta400 from "@/assets/productos/botella-inurrieta-400.web
 import imgTintoVerano from "@/assets/productos/tinto-verano.webp";
 import imgCalimocho from "@/assets/productos/calimocho.webp";
 import imgVermut from "@/assets/productos/vermut.webp";
-import imgSpritz from "@/assets/productos/spritz.webp";
+import imgSpritz from "@/assets/productos/spritz-real.webp.asset.json";
 import imgCubataCasa from "@/assets/productos/cubata-casa.webp";
 import imgCubataPremium from "@/assets/productos/cubata-premium.webp";
 import imgPacharan from "@/assets/productos/pacharan.webp";
@@ -37,8 +37,8 @@ export const FOTOS: Record<string, string> = {
   "agua-g": imgAguaG.url,
   refresco: imgRefresco.url,
   zumo: imgZumo.url,
-  gaseosa: imgGaseosa,
-  cafe: imgCafe,
+  gaseosa: imgGaseosa.url,
+  cafe: imgCafe.url,
   "cafe-licor": imgCafeLicor,
   cana: imgCana,
   canon: imgCanon,
@@ -52,7 +52,7 @@ export const FOTOS: Record<string, string> = {
   "tinto-verano": imgTintoVerano,
   calimocho: imgCalimocho,
   vermut: imgVermut,
-  spritz: imgSpritz,
+  spritz: imgSpritz.url,
   "cubata-casa": imgCubataCasa,
   "cubata-premium": imgCubataPremium,
   pacharan: imgPacharan,
