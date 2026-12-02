@@ -227,7 +227,9 @@ export function Tpv({ onClose }: { onClose?: () => void }) {
                         alt={p.nombre}
                         width={64}
                         height={64}
-                        className="h-16 w-16 rounded-xl object-contain"
+                        className={`rounded-xl object-contain ${
+                          p.id === "spritz" ? "-my-2 h-20 w-20" : "h-16 w-16"
+                        }`}
                       />
                       <div className="w-full">
                         <span className={`block text-xs font-bold uppercase ${categoria.color.acento}`}>
