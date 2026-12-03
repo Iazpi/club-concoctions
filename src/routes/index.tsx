@@ -13,6 +13,8 @@ import { Shopping } from "@/components/Shopping";
 import { Tpv } from "@/components/Tpv";
 import { StockBodega } from "@/components/StockBodega";
 import { CopperIcon } from "@/components/CopperIcon";
+import { Snowfall, ChristmasDecor } from "@/components/ChristmasTheme";
+import { getSeason } from "@/lib/season";
 import { ArrowLeft, History as HistoryIcon, ListOrdered, Trophy, RefreshCw, CalendarCheck, ShoppingCart, CreditCard, Warehouse } from "lucide-react";
 
 export const Route = createFileRoute("/")({
@@ -182,8 +184,11 @@ function AppHome() {
     }
   };
 
+  const season = useSeason();
+
   return (
     <div className="min-h-screen">
+      {season === "navidad" && <Snowfall />}
       <header className="border-b border-border bg-card/95 backdrop-blur-md sticky top-0 z-40">
         <div className="max-w-3xl mx-auto px-4 py-3 flex items-center gap-3">
           {event || tab ? (
@@ -244,20 +249,27 @@ function AppHome() {
   );
 }
 
+function useSeason() {
+  const [season, setSeason] = useState<ReturnType<typeof getSeason>>(null);
+  useEffect(() => setSeason(getSeason()), []);
+  return season;
+}
+
 function Launcher({ onOpen }: { onOpen: (t: Tab) => void }) {
+  const season = useSeason();
   return (
     <div className="py-8 sm:py-12 min-h-[calc(100dvh-4rem)] flex items-center justify-center">
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-10 sm:gap-x-10 sm:gap-y-14 w-full max-w-2xl mx-auto px-4">
-        {APPS.map((a) => (
+        {APPS.map((a, i) => (
           <button
             key={a.id}
             onClick={() => onOpen(a.id)}
             className="group flex flex-col items-center gap-3 focus:outline-none text-primary"
           >
-            <CopperIcon
-              icon={a.icon}
-              className="transition-transform group-hover:scale-110 group-active:scale-95"
-            />
+            <span className="relative inline-flex transition-transform group-hover:scale-110 group-active:scale-95">
+              <CopperIcon icon={a.icon} />
+              {season === "navidad" && <ChristmasDecor variant={i} />}
+            </span>
             <span className="text-xs sm:text-sm font-semibold tracking-wide text-center text-foreground">
               {a.label}
             </span>

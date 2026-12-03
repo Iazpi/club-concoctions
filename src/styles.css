@@ -215,3 +215,26 @@
     stroke-width: 0.8;
   }
 }
+
+/* Tema navideño */
+:root {
+  --xmas-red: oklch(0.5 0.16 25);
+  --xmas-red-dark: oklch(0.4 0.13 22);
+  --xmas-green: oklch(0.45 0.08 155);
+  --xmas-green-dark: oklch(0.36 0.07 158);
+  --xmas-cream: oklch(0.97 0.012 85);
+}
+@keyframes snow-fall {
+  from { transform: translate3d(0, -10vh, 0); }
+  to { transform: translate3d(var(--drift, 0px), 110vh, 0); }
+}
+@utility snowflake {
+  position: absolute;
+  top: 0;
+  border-radius: 9999px;
+  background: white;
+  box-shadow: 0 0 4px oklch(1 0 0 / 0.8);
+  animation-name: snow-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}

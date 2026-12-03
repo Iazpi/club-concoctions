@@ -8,3 +8,4 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+- Seasonal themes: date logic lives in src/lib/season.ts (tested in src/test/season.test.ts); decor/snow components render client-side only to avoid hydration mismatch.
