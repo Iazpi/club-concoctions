@@ -13,7 +13,7 @@ import { Shopping } from "@/components/Shopping";
 import { Tpv } from "@/components/Tpv";
 import { StockBodega } from "@/components/StockBodega";
 import { CopperIcon } from "@/components/CopperIcon";
-import { Snowfall, ChristmasDecor } from "@/components/ChristmasTheme";
+import { Snowfall, ChristmasDecor, SantaHat } from "@/components/ChristmasTheme";
 import { getSeason } from "@/lib/season";
 import { ArrowLeft, History as HistoryIcon, ListOrdered, Trophy, RefreshCw, CalendarCheck, ShoppingCart, CreditCard, Warehouse } from "lucide-react";
 
@@ -190,7 +190,7 @@ function AppHome() {
     <div className="min-h-screen">
       {season === "navidad" && <Snowfall />}
       <header className="border-b border-border bg-card/95 backdrop-blur-md sticky top-0 z-40">
-        <div className="max-w-3xl mx-auto px-4 py-3 flex items-center gap-3">
+        <div className={`max-w-3xl mx-auto px-4 flex items-center gap-3 ${!event && !current && season === "navidad" ? "pt-8 pb-3" : "py-3"}`}>
           {event || tab ? (
             <button className="btn-ghost !p-2" onClick={goBack} aria-label="Volver">
               <ArrowLeft className="w-5 h-5" />
@@ -201,8 +201,22 @@ function AppHome() {
             </div>
           )}
           <div className="flex-1 min-w-0 flex flex-col justify-center">
-            <h1 className={`font-bold truncate ${event || current ? "text-lg" : "text-2xl"}`}>
-              {event ? event.name : current ? current.label : "Barro CB"}
+            <h1 className={`font-bold ${event || current ? "text-lg truncate" : "text-2xl whitespace-nowrap"}`}>
+              {event ? (
+                event.name
+              ) : current ? (
+                current.label
+              ) : (
+                <>
+                  Barro{" "}
+                  <span className="relative inline-block">
+                    CB
+                    {season === "navidad" && (
+                      <SantaHat className="absolute bottom-[0.92em] left-1/2 -translate-x-[38%] w-[1.5em] -rotate-[8deg] drop-shadow-sm" />
+                    )}
+                  </span>
+                </>
+              )}
             </h1>
             {(event || current) && (
               <p className="text-xs text-muted-foreground">

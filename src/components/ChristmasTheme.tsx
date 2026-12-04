@@ -115,7 +115,7 @@ function CandyCane({ className }: { className?: string }) {
   );
 }
 
-function SantaHat({ className }: { className?: string }) {
+export function SantaHat({ className }: { className?: string }) {
   const id = useId().replace(/:/g, "");
   const red = `sr${id}`, fur = `sf${id}`, pom = `sp${id}`;
   return (
