@@ -210,10 +210,16 @@ function AppHome() {
                 <>
                   Barro{" "}
                   <span className="relative inline-block">
-                    CB
-                    {season === "navidad" && (
-                      <SantaHat className="absolute bottom-[0.92em] left-1/2 -translate-x-[38%] w-[1.5em] -rotate-[8deg] drop-shadow-sm" />
-                    )}
+                    C
+                    <span className="relative inline-block">
+                      B
+                      {season === "navidad" && (
+                        <SantaHat
+                          outline
+                          className="absolute bottom-[0.86em] left-1/2 -translate-x-[45%] w-[1.6em] -rotate-[8deg]"
+                        />
+                      )}
+                    </span>
                   </span>
                 </>
               )}

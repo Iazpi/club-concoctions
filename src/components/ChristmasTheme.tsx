@@ -115,9 +115,12 @@ function CandyCane({ className }: { className?: string }) {
   );
 }
 
-export function SantaHat({ className }: { className?: string }) {
+export function SantaHat({ className, outline }: { className?: string; outline?: boolean }) {
   const id = useId().replace(/:/g, "");
   const red = `sr${id}`, fur = `sf${id}`, pom = `sp${id}`;
+  // Contorno marrón para que el pelo blanco no se pierda sobre fondos claros.
+  const line = outline ? "oklch(0.4 0.09 55)" : undefined;
+  const sw = outline ? 1.6 : 0;
   return (
     <svg viewBox="0 0 48 38" className={className} aria-hidden="true">
       <defs>
@@ -136,7 +139,7 @@ export function SantaHat({ className }: { className?: string }) {
         </radialGradient>
       </defs>
       {/* cuerpo con pliegue que cae hacia la derecha */}
-      <path d="M6 28 C7 16 14 6 25 5 C33 4 39 9 41 18 C38 15 34 14 31 16 C33 19 33 24 32 28 Z" fill={`url(#${red})`} />
+      <path d="M6 28 C7 16 14 6 25 5 C33 4 39 9 41 18 C38 15 34 14 31 16 C33 19 33 24 32 28 Z" fill={`url(#${red})`} stroke={line} strokeWidth={sw} strokeLinejoin="round" />
       <path d="M25 5 C33 4 39 9 41 18 C38 15 34 14 31 16 C30 11 28 8 25 5Z" fill="oklch(0.3 0.1 22)" opacity="0.45" />
       <path d="M12 24 C14 15 19 9 25 7" fill="none" stroke="white" strokeWidth="1.4" opacity="0.18" strokeLinecap="round" />
       <path d="M20 27 C21 20 24 14 28 11" fill="none" stroke="oklch(0.28 0.1 22)" strokeWidth="1" opacity="0.35" strokeLinecap="round" />
@@ -144,13 +147,16 @@ export function SantaHat({ className }: { className?: string }) {
       <path
         d="M3 27 C3 24 5 23 7 24 C8 22 11 22 12 24 C14 22 17 22 18 24 C20 22 23 22 24 24 C26 22 29 22 30 24 C32 22 35 23 35 26 C37 27 37 31 35 32 C35 35 32 35 30 34 C28 36 25 36 24 34 C22 36 19 36 18 34 C16 36 13 36 12 34 C10 36 7 35 6 33 C3 34 2 30 3 27Z"
         fill={`url(#${fur})`}
+        stroke={line}
+        strokeWidth={sw}
+        strokeLinejoin="round"
       />
       <g fill="oklch(0.8 0.015 80)" opacity="0.6">
         <circle cx="9" cy="31" r="0.7" /><circle cx="15" cy="29" r="0.6" /><circle cx="21" cy="31.5" r="0.7" />
         <circle cx="27" cy="29" r="0.6" /><circle cx="32" cy="31" r="0.7" />
       </g>
       {/* pompón esponjoso */}
-      <path d="M41 13 C43 12 46 13 46 16 C48 17 48 21 46 22 C46 25 42 26 41 24 C38 25 36 22 37 20 C35 18 37 14 39 15 C39 13 40 13 41 13Z" fill={`url(#${pom})`} />
+      <path d="M41 13 C43 12 46 13 46 16 C48 17 48 21 46 22 C46 25 42 26 41 24 C38 25 36 22 37 20 C35 18 37 14 39 15 C39 13 40 13 41 13Z" fill={`url(#${pom})`} stroke={line} strokeWidth={sw} strokeLinejoin="round" />
       <circle cx="40" cy="16.5" r="1.2" fill="white" opacity="0.9" />
     </svg>
   );
