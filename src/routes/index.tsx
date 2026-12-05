@@ -32,6 +32,7 @@ export const Route = createFileRoute("/")({
         content: "App para llevar la cuenta de asistentes y consumiciones en los eventos de Barro CB.",
       },
       { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Index,

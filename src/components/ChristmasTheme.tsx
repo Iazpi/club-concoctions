@@ -100,7 +100,7 @@ function Holly({ className }: { className?: string }) {
   );
 }
 
-function CandyCane({ className }: { className?: string }) {
+function CandyCane({ className, direction = "right" }: { className?: string; direction?: "left" | "right" }) {
   return (
     <svg viewBox="0 0 20 40" className={className} aria-hidden="true">
       <defs>
@@ -109,8 +109,10 @@ function CandyCane({ className }: { className?: string }) {
           <rect width="3" height="6" fill="var(--xmas-red)" />
         </pattern>
       </defs>
-      <path d="M6 38V12a5 5 0 0 1 10 0" fill="none" stroke="var(--xmas-red-dark)" strokeWidth="5.6" strokeLinecap="round" opacity="0.35" />
-      <path d="M6 38V12a5 5 0 0 1 10 0" fill="none" stroke="url(#cane-stripes)" strokeWidth="4.6" strokeLinecap="round" />
+      <g transform={direction === "left" ? "translate(20 0) scale(-1 1)" : undefined}>
+        <path d="M6 38V12a5 5 0 0 1 10 0" fill="none" stroke="var(--xmas-red-dark)" strokeWidth="5.6" strokeLinecap="round" opacity="0.35" />
+        <path d="M6 38V12a5 5 0 0 1 10 0" fill="none" stroke="url(#cane-stripes)" strokeWidth="4.6" strokeLinecap="round" />
+      </g>
     </svg>
   );
 }
@@ -176,12 +178,12 @@ export function ChristmasDecor({ variant }: { variant: number }) {
       {v === 1 && (
         <>
           <Holly className="absolute -top-3 -left-4 w-10 -rotate-[20deg] drop-shadow-sm" />
-          <CandyCane className="absolute -bottom-2 -right-4 w-5 rotate-[15deg] drop-shadow-sm" />
+          <CandyCane direction="left" className="absolute -bottom-2 -right-2 w-5 rotate-[15deg] drop-shadow-sm" />
         </>
       )}
       {v === 2 && (
         <>
-          <CandyCane className="absolute -top-3 -left-3.5 w-5 -rotate-[20deg] drop-shadow-sm" />
+          <CandyCane direction="right" className="absolute -top-3 -left-2 w-5 -rotate-[20deg] drop-shadow-sm" />
           <Holly className="absolute -bottom-2 -right-4 w-9 rotate-12 drop-shadow-sm" />
         </>
       )}
