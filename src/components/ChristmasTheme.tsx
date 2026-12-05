@@ -176,12 +176,12 @@ export function ChristmasDecor({ variant }: { variant: number }) {
       {v === 1 && (
         <>
           <Holly className="absolute -top-3 -left-4 w-10 -rotate-[20deg] drop-shadow-sm" />
-          <CandyCane className="absolute -bottom-1 -right-3 w-4 rotate-[15deg] drop-shadow-sm" />
+          <CandyCane className="absolute -bottom-2 -right-4 w-5 rotate-[15deg] drop-shadow-sm" />
         </>
       )}
       {v === 2 && (
         <>
-          <CandyCane className="absolute -top-2 -left-2 w-4 -rotate-[20deg] drop-shadow-sm" />
+          <CandyCane className="absolute -top-3 -left-3.5 w-5 -rotate-[20deg] drop-shadow-sm" />
           <Holly className="absolute -bottom-2 -right-4 w-9 rotate-12 drop-shadow-sm" />
         </>
       )}
