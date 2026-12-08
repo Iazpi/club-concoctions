@@ -11,6 +11,7 @@ import {
   type Reservation,
 } from "@/lib/store";
 import { SOCIOS } from "@/lib/catalog";
+import { canSubmitReservation } from "@/lib/reservation-request";
 import { Card, Input } from "@/components/ui";
 import {
   ChevronLeft,
@@ -255,8 +256,6 @@ function RequestForm({
   const reservations = useReservations();
   const [slot, setSlot] = useState<Slot>("noche");
   const [socio, setSocio] = useState<string>("");
-  const [name, setName] = useState("");
-  const [surname, setSurname] = useState("");
   const [reason, setReason] = useState("");
   const [sent, setSent] = useState(false);
 
@@ -264,16 +263,15 @@ function RequestForm({
   const blockedBy = dayRes.find((r) => r.status === "aprobada" && slotsOverlap(r.slot, slot));
   const pendingClash = dayRes.find((r) => r.status === "pendiente" && slotsOverlap(r.slot, slot));
 
-  const finalName = socio ? socio : name.trim();
-  const canSend = !!finalName && !!reason.trim() && !blockedBy;
+  const canSend = canSubmitReservation(socio, reason, !!blockedBy);
 
   const submit = () => {
     if (!canSend) return;
     addReservation({
       date,
       slot,
-      name: finalName,
-      surname: socio ? "" : surname.trim(),
+      name: socio,
+      surname: "",
       reason: reason.trim(),
     });
     setSent(true);
@@ -293,7 +291,7 @@ function RequestForm({
           style={{ background: "#25D366", color: "#fff" }}
           href={waLink(
             WA_RESERVAS,
-            `Hola, he solicitado una reserva en Barro CB:\n📅 ${prettyDate(date)} (${SLOT_LABEL[slot]})\n👤 ${finalName}${!socio && surname.trim() ? " " + surname.trim() : ""}\n📝 ${reason.trim()}\n\nApruébala o recházala aquí: https://club-concoctions.lovable.app\n(Reservas → Administrador)\n\nGracias.`,
+            `Hola, he solicitado una reserva en Barro CB:\n📅 ${prettyDate(date)} (${SLOT_LABEL[slot]})\n👤 ${socio}\n📝 ${reason.trim()}\n\nApruébala o recházala aquí: https://club-concoctions.lovable.app\n(Reservas → Administrador)\n\nGracias.`,
           )}
           target="_blank"
           rel="noopener noreferrer"
@@ -315,39 +313,33 @@ function RequestForm({
       </div>
 
       <div>
-        <label className="text-sm font-semibold">Franja horaria</label>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-1">
+        <label htmlFor="reservation-slot" className="text-sm font-semibold">Franja horaria</label>
+        <select
+          id="reservation-slot"
+          value={slot}
+          onChange={(e) => setSlot(e.target.value as Slot)}
+          className="input-base mt-1"
+        >
           {SLOTS.map((s) => {
             const blocked = dayRes.some((r) => r.status === "aprobada" && slotsOverlap(r.slot, s));
             return (
-              <button
-                key={s}
-                disabled={blocked}
-                onClick={() => setSlot(s)}
-                className={`px-3 py-2 rounded-full border text-sm font-medium text-left transition-colors ${
-                  blocked
-                    ? "border-transparent bg-muted text-muted-foreground line-through cursor-not-allowed"
-                    : slot === s
-                      ? "border-primary bg-primary text-primary-foreground shadow-sm"
-                      : "border-input/60 bg-white/30 hover:border-primary/50 hover:bg-primary/5"
-                }`}
-              >
-                {SLOT_LABEL[s]}
-                {blocked && " · ocupada"}
-              </button>
+              <option key={s} value={s} disabled={blocked}>
+                {SLOT_LABEL[s]}{blocked ? " · ocupada" : ""}
+              </option>
             );
           })}
-        </div>
+        </select>
       </div>
 
       <div>
-        <label className="text-sm font-semibold">Socio</label>
+        <label htmlFor="reservation-member" className="text-sm font-semibold">Socio</label>
         <select
+          id="reservation-member"
           value={socio}
           onChange={(e) => setSocio(e.target.value)}
           className="input-base mt-1"
         >
-          <option value="">— No soy socio / otro —</option>
+          <option value="" disabled>— Selecciona un socio —</option>
           {SOCIOS.map((s) => (
             <option key={s} value={s}>
               {s}
@@ -355,13 +347,6 @@ function RequestForm({
           ))}
         </select>
       </div>
-
-      {!socio && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <Input placeholder="Nombre" value={name} maxLength={40} onChange={(e) => setName(e.target.value)} />
-          <Input placeholder="Apellido" value={surname} maxLength={40} onChange={(e) => setSurname(e.target.value)} />
-        </div>
-      )}
 
       <div>
         <label className="text-sm font-semibold">Motivo del evento</label>
