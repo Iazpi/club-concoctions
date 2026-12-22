@@ -7,7 +7,6 @@ import {
   updateConsumptionQty,
   addSharedConsumption,
   removeSharedGroup,
-  setSplitCleaning,
   setEventClosed,
   deleteEvent,
 } from "@/lib/store";
@@ -98,18 +97,14 @@ export function EventView({ event }: { event: Event }) {
         </div>
 
         <div className="mt-4 flex items-center gap-3 flex-wrap">
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={event.splitCleaning}
-              onChange={(e) => setSplitCleaning(event.id, e.target.checked)}
-              className="w-4 h-4 accent-[color:var(--primary)]"
-            />
-            Repartir limpieza ({fmt(CLEANING_COST)})
-            {cleaningPer > 0 && (
-              <span className="text-muted-foreground">→ {fmt(cleaningPer)} / persona</span>
-            )}
-          </label>
+          {event.splitCleaning && (
+            <p className="text-sm">
+              Limpieza repartida ({fmt(CLEANING_COST)})
+              {cleaningPer > 0 && (
+                <span className="text-muted-foreground"> → {fmt(cleaningPer)} / persona</span>
+              )}
+            </p>
+          )}
           <div className="ml-auto flex gap-2">
             <button
               className="btn-secondary"
