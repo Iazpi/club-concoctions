@@ -11,6 +11,7 @@ import {
   setEventClosed,
   deleteEvent,
 } from "@/lib/store";
+import { groupLines } from "@/lib/consumption-groups";
 import { getProduct, fmt, CLEANING_COST, SHAREABLE_IDS, SOCIOS, type Product } from "@/lib/catalog";
 import { Card, Chip } from "@/components/ui";
 import { AddConsumptionSheet, ShareDialog } from "./AddConsumptionSheet";
@@ -235,11 +236,12 @@ export function EventView({ event }: { event: Event }) {
 
               {items.length > 0 && (
                 <ul className="mt-3 space-y-1.5 text-sm">
-                  {items.map((c) => {
-                    const p = getProduct(c.productId);
-                    const shared = isShared(c);
+                  {groupLines(items, isShared).map((g) => {
+                    const c = g.last;
+                    const p = getProduct(g.productId);
+                    const shared = g.shared;
                     return (
-                      <li key={c.id} className="flex items-center justify-between gap-2">
+                      <li key={g.key} className="flex items-center justify-between gap-2">
                         <span className="truncate flex items-center gap-1.5">
                           {shared && (
                             <Users className="w-3.5 h-3.5 text-info shrink-0" />
@@ -256,7 +258,9 @@ export function EventView({ event }: { event: Event }) {
                               onClick={() =>
                                 shared
                                   ? (confirm(
-                                      `Esta consumición está repartida entre varios. Se eliminará para todos los que la compartan. ¿Continuar?`,
+                                      g.units > 1
+                                        ? `Se quitará la última de las ${g.units} repartidas, para todos los que la compartan. ¿Continuar?`
+                                        : `Esta consumición está repartida entre varios. Se eliminará para todos los que la compartan. ¿Continuar?`,
                                     ) && removeSharedGroup(event.id, c.id))
                                   : updateConsumptionQty(event.id, c.id, c.qty - 1)
                               }
@@ -264,9 +268,7 @@ export function EventView({ event }: { event: Event }) {
                               <Minus className="w-3.5 h-3.5" />
                             </button>
                           )}
-                          {!shared && (
-                            <span className="w-6 text-center font-medium">{c.qty}</span>
-                          )}
+                          <span className="w-6 text-center font-medium">{g.units}</span>
                           {!event.closed && (
                             <button
                               className="btn-ghost !p-1"
@@ -283,7 +285,7 @@ export function EventView({ event }: { event: Event }) {
                           )}
                           <div className="flex items-center gap-1">
                             <span className="w-16 text-right tabular-nums font-medium">
-                              {fmt(c.unitPrice * c.qty)}
+                              {fmt(g.total)}
                             </span>
                           </div>
                         </div>
