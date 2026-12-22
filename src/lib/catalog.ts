@@ -89,6 +89,7 @@ export const SHAREABLE_IDS = new Set([
   "taittinger",
   "veuve",
   "agua-gr",
+  "sidra",
 ]);
 
 
