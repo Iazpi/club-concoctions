@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Event, Attendee, Consumption } from "@/lib/store";
 import {
   addAttendee,
@@ -11,6 +11,7 @@ import {
   deleteEvent,
 } from "@/lib/store";
 import { groupLines } from "@/lib/consumption-groups";
+import { AUTO_COLLAPSE_MS, attendeesWithAdditions, unitsByAttendee } from "@/lib/auto-collapse";
 import { getProduct, fmt, CLEANING_COST, SHAREABLE_IDS, SOCIOS, type Product } from "@/lib/catalog";
 import { Card, Chip } from "@/components/ui";
 import { AddConsumptionSheet, ShareDialog } from "./AddConsumptionSheet";
@@ -22,13 +23,50 @@ export function EventView({ event }: { event: Event }) {
   const [guestSocio, setGuestSocio] = useState(false);
   const [sheetAtt, setSheetAtt] = useState<Attendee | null>(null);
   const [openIds, setOpenIds] = useState<Set<string>>(() => new Set());
-  const toggleOpen = (id: string) =>
+  const collapseTimers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
+  const cancelCollapse = (id: string) => {
+    const t = collapseTimers.current.get(id);
+    if (t) clearTimeout(t);
+    collapseTimers.current.delete(id);
+  };
+  const toggleOpen = (id: string) => {
+    cancelCollapse(id);
     setOpenIds((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
       else next.add(id);
       return next;
     });
+  };
+
+  // Al apuntar una consumición, la cuenta de ese asistente se pliega sola
+  // a los 10 segundos; cada consumición nueva reinicia la cuenta atrás.
+  const prevUnits = useRef<Record<string, number> | null>(null);
+  useEffect(() => {
+    const units = unitsByAttendee(event.consumptions);
+    const prev = prevUnits.current;
+    prevUnits.current = units;
+    if (!prev) return;
+    for (const id of attendeesWithAdditions(prev, units)) {
+      cancelCollapse(id);
+      collapseTimers.current.set(
+        id,
+        setTimeout(() => {
+          collapseTimers.current.delete(id);
+          setOpenIds((p) => {
+            if (!p.has(id)) return p;
+            const next = new Set(p);
+            next.delete(id);
+            return next;
+          });
+        }, AUTO_COLLAPSE_MS),
+      );
+    }
+  }, [event.consumptions]);
+  useEffect(() => {
+    const timers = collapseTimers.current;
+    return () => timers.forEach((t) => clearTimeout(t));
+  }, []);
   const [reshare, setReshare] = useState<{ product: Product; attendee: Attendee } | null>(null);
 
 
