@@ -97,14 +97,6 @@ export function EventView({ event }: { event: Event }) {
         </div>
 
         <div className="mt-4 flex items-center gap-3 flex-wrap">
-          {event.splitCleaning && (
-            <p className="text-sm">
-              Limpieza repartida ({fmt(CLEANING_COST)})
-              {cleaningPer > 0 && (
-                <span className="text-muted-foreground"> → {fmt(cleaningPer)} / persona</span>
-              )}
-            </p>
-          )}
           <div className="ml-auto flex gap-2">
             <button
               className="btn-secondary"
@@ -329,9 +321,9 @@ export function EventView({ event }: { event: Event }) {
 
 
               {event.splitCleaning && (
-                <div className="mt-2 pt-2 border-t border-border text-xs text-muted-foreground flex justify-between">
-                  <span>Parte limpieza</span>
-                  <span>{fmt(cleaningPer)}</span>
+                <div className="mt-2 pt-2 border-t border-border text-xs text-muted-foreground flex justify-between gap-3">
+                  <span>Parte limpieza ({fmt(CLEANING_COST)} repartido entre todos los asistentes)</span>
+                  <span className="shrink-0">{fmt(cleaningPer)}</span>
                 </div>
               )}
 
