@@ -221,14 +221,19 @@ export function startSync() {
 const uid = () => Math.random().toString(36).slice(2, 10);
 
 // ---- Actions ----
-export function createEvent(name: string, date: string, applyServiceFee = false) {
+export function createEvent(
+  name: string,
+  date: string,
+  applyServiceFee = false,
+  splitCleaning = false,
+) {
   const ev: Event = {
     id: uid(),
     name,
     date,
     attendees: [],
     consumptions: [],
-    splitCleaning: false,
+    splitCleaning,
     closed: false,
     applyServiceFee,
   };

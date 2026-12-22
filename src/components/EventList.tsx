@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useStore, createEvent, setActiveEvent, renameEvent, type Event } from "@/lib/store";
 import { Card, Input } from "@/components/ui";
-import { fmt, getProduct, price } from "@/lib/catalog";
+import { fmt, getProduct, price, CLEANING_COST } from "@/lib/catalog";
 import { Plus, ChevronRight, Pencil } from "lucide-react";
 
 type SubTab = "open" | "closed";
@@ -14,7 +14,11 @@ export function EventList({ onOpen }: { onOpen: (id: string) => void }) {
   const [editName, setEditName] = useState("");
   const [editDate, setEditDate] = useState("");
   const [subTab, setSubTab] = useState<SubTab>("open");
-  const [pendingCreate, setPendingCreate] = useState<{ name: string; date: string } | null>(null);
+  const [pendingCreate, setPendingCreate] = useState<{
+    name: string;
+    date: string;
+    applyServiceFee?: boolean;
+  } | null>(null);
 
   const openEvents = events.filter((e) => !e.closed);
   const closedEvents = events.filter((e) => e.closed);
@@ -28,9 +32,20 @@ export function EventList({ onOpen }: { onOpen: (id: string) => void }) {
     setPendingCreate({ name: n, date });
   };
 
-  const confirmCreate = (applyServiceFee: boolean) => {
+  // Paso 1: servicio por comensal. Paso 2: reparto de la limpieza.
+  const answerServiceFee = (applyServiceFee: boolean) => {
     if (!pendingCreate) return;
-    const id = createEvent(pendingCreate.name, pendingCreate.date, applyServiceFee);
+    setPendingCreate({ ...pendingCreate, applyServiceFee });
+  };
+
+  const confirmCreate = (splitCleaning: boolean) => {
+    if (!pendingCreate || pendingCreate.applyServiceFee === undefined) return;
+    const id = createEvent(
+      pendingCreate.name,
+      pendingCreate.date,
+      pendingCreate.applyServiceFee,
+      splitCleaning,
+    );
     setPendingCreate(null);
     setName("");
     setSubTab("open");
@@ -107,10 +122,11 @@ export function EventList({ onOpen }: { onOpen: (id: string) => void }) {
         </div>
       )}
 
-      {pendingCreate && (
+      {pendingCreate && pendingCreate.applyServiceFee === undefined && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 p-0 sm:p-4">
           <Card className="w-full sm:max-w-md flex flex-col rounded-b-none sm:rounded-xl">
             <div className="p-4 border-b border-border">
+              <p className="text-xs text-muted-foreground mb-1">Pregunta 1 de 2</p>
               <h3 className="text-lg font-semibold">Servicio por comensal</h3>
               <p className="text-sm text-muted-foreground">
                 ¿Quieres aplicar este coste a todos los asistentes del evento?
@@ -125,17 +141,40 @@ export function EventList({ onOpen }: { onOpen: (id: string) => void }) {
                 por asistente al registrarlos en el evento.
               </p>
               <div className="flex flex-col sm:flex-row gap-2">
-                <button
-                  className="btn-primary flex-1"
-                  onClick={() => confirmCreate(true)}
-                >
+                <button className="btn-primary flex-1" onClick={() => answerServiceFee(true)}>
                   Sí, aplicar
                 </button>
-                <button
-                  className="btn-secondary flex-1"
-                  onClick={() => confirmCreate(false)}
-                >
+                <button className="btn-secondary flex-1" onClick={() => answerServiceFee(false)}>
                   No, omitir
+                </button>
+              </div>
+            </div>
+          </Card>
+        </div>
+      )}
+
+      {pendingCreate && pendingCreate.applyServiceFee !== undefined && (
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 p-0 sm:p-4">
+          <Card className="w-full sm:max-w-md flex flex-col rounded-b-none sm:rounded-xl">
+            <div className="p-4 border-b border-border">
+              <p className="text-xs text-muted-foreground mb-1">Pregunta 2 de 2</p>
+              <h3 className="text-lg font-semibold">Coste de limpieza</h3>
+              <p className="text-sm text-muted-foreground">
+                ¿Quieres repartir la limpieza a partes iguales entre todos los asistentes?
+              </p>
+            </div>
+            <div className="p-4 space-y-3">
+              <p className="text-sm">
+                Si lo activas, los{" "}
+                <span className="font-semibold text-primary">{fmt(CLEANING_COST)}</span> de limpieza
+                se dividirán entre todos los asistentes del evento.
+              </p>
+              <div className="flex flex-col sm:flex-row gap-2">
+                <button className="btn-primary flex-1" onClick={() => confirmCreate(true)}>
+                  Sí, repartir
+                </button>
+                <button className="btn-secondary flex-1" onClick={() => confirmCreate(false)}>
+                  No repartir
                 </button>
               </div>
             </div>
