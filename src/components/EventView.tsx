@@ -15,13 +15,21 @@ import { groupLines } from "@/lib/consumption-groups";
 import { getProduct, fmt, CLEANING_COST, SHAREABLE_IDS, SOCIOS, type Product } from "@/lib/catalog";
 import { Card, Chip } from "@/components/ui";
 import { AddConsumptionSheet, ShareDialog } from "./AddConsumptionSheet";
-import { Plus, Minus, Trash2, UserPlus, Users } from "lucide-react";
+import { Plus, Minus, Trash2, UserPlus, Users, ChevronRight } from "lucide-react";
 
 
 export function EventView({ event }: { event: Event }) {
   const [newName, setNewName] = useState("");
   const [guestSocio, setGuestSocio] = useState(false);
   const [sheetAtt, setSheetAtt] = useState<Attendee | null>(null);
+  const [openIds, setOpenIds] = useState<Set<string>>(() => new Set());
+  const toggleOpen = (id: string) =>
+    setOpenIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
   const [reshare, setReshare] = useState<{ product: Product; attendee: Attendee } | null>(null);
 
 
@@ -195,44 +203,72 @@ export function EventView({ event }: { event: Event }) {
       <div className="grid gap-3">
         {totals.map(({ a, items, subtotal }) => {
           const total = subtotal + cleaningPer;
+          const open = openIds.has(a.id);
           return (
-            <Card key={a.id} className={`p-4 ${a.paid ? "opacity-60" : ""}`}>
-              <div className="flex items-center justify-between gap-3 flex-wrap">
-                <div className="flex items-center gap-2">
-                  <span className={`font-semibold text-base ${a.paid ? "line-through" : ""}`}>{a.name}</span>
+            <Card key={a.id} className={`p-3 ${a.paid ? "opacity-60" : ""}`}>
+              <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <button
+                    className="flex items-center gap-1.5 min-w-0 py-1 text-left"
+                    onClick={() => toggleOpen(a.id)}
+                    aria-expanded={open}
+                    aria-label={`${open ? "Ocultar" : "Ver"} cuenta de ${a.name}`}
+                  >
+                    <ChevronRight
+                      className={`w-4 h-4 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-90" : ""}`}
+                    />
+                    <span className={`font-semibold text-base truncate ${a.paid ? "line-through" : ""}`}>{a.name}</span>
+                  </button>
                   <button
                     onClick={() => updateAttendee(event.id, a.id, { socio: !a.socio })}
-                    className="hover:opacity-80"
+                    className="hover:opacity-80 shrink-0"
                     title="Cambiar tipo"
                   >
                     <Chip tone={a.socio ? "socio" : "accent"}>{a.socio ? "Socio" : "No socio"}</Chip>
                   </button>
                 </div>
-                <div className="flex items-center gap-3">
-                  <span className={`text-lg font-bold text-primary ${a.paid ? "line-through" : ""}`}>{fmt(total)}</span>
+                <div className="flex items-center gap-2 shrink-0">
+                  <span className={`text-lg font-bold text-primary tabular-nums ${a.paid ? "line-through" : ""}`}>{fmt(total)}</span>
                   {!event.closed && (
                     <button
-                      className="btn-ghost !p-2 text-destructive"
-                      onClick={() => {
-                        if (confirm(`¿Quitar a ${a.name}?`)) removeAttendee(event.id, a.id);
-                      }}
+                      className="btn-secondary !p-2"
+                      onClick={() => setSheetAtt(a)}
+                      aria-label={`Añadir consumición a ${a.name}`}
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <Plus className="w-4 h-4" />
                     </button>
                   )}
                 </div>
               </div>
 
-              <label className="mt-2 flex items-center gap-2 text-sm w-fit cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={!!a.paid}
-                  onChange={(e) => updateAttendee(event.id, a.id, { paid: e.target.checked })}
-                  className="w-4 h-4 accent-[color:var(--primary)]"
-                />
-                <span className={a.paid ? "text-primary font-medium" : "text-muted-foreground"}>Pagado</span>
-              </label>
+              {open && (
+                <div className="mt-2 pt-2 border-t border-border">
+              <div className="flex items-center justify-between gap-2">
+                <label className="flex items-center gap-2 text-sm w-fit cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={!!a.paid}
+                    onChange={(e) => updateAttendee(event.id, a.id, { paid: e.target.checked })}
+                    className="w-4 h-4 accent-[color:var(--primary)]"
+                  />
+                  <span className={a.paid ? "text-primary font-medium" : "text-muted-foreground"}>Pagado</span>
+                </label>
+                {!event.closed && (
+                  <button
+                    className="btn-ghost !p-2 text-destructive"
+                    aria-label={`Quitar a ${a.name}`}
+                    onClick={() => {
+                      if (confirm(`¿Quitar a ${a.name}?`)) removeAttendee(event.id, a.id);
+                    }}
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
 
+              {items.length === 0 && (
+                <p className="mt-2 text-sm text-muted-foreground">Sin consumiciones todavía.</p>
+              )}
 
               {items.length > 0 && (
                 <ul className="mt-3 space-y-1.5 text-sm">
@@ -304,13 +340,7 @@ export function EventView({ event }: { event: Event }) {
                 </div>
               )}
 
-              {!event.closed && (
-                <button
-                  className="mt-3 btn-secondary w-full"
-                  onClick={() => setSheetAtt(a)}
-                >
-                  <Plus className="w-4 h-4" /> Añadir consumición
-                </button>
+                </div>
               )}
             </Card>
           );
