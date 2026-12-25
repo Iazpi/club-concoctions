@@ -1,7 +1,7 @@
 import { startSync, PIN_KEY } from "@/lib/store";
 import { verifyClubPin } from "@/lib/shared-state.functions";
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useStore, setActiveEvent } from "@/lib/store";
 import { EventList } from "@/components/EventList";
 import { EventView } from "@/components/EventView";
@@ -173,6 +173,47 @@ function PinGate({ onOk }: { onOk: () => void }) {
   );
 }
 
+function SnakeGame({ onClose }: { onClose: () => void }) {
+  const areaRef = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ width: 390, height: 670 });
+
+  useEffect(() => {
+    const area = areaRef.current;
+    if (!area) return;
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry) setSize({ width: entry.contentRect.width, height: entry.contentRect.height });
+    });
+    observer.observe(area);
+    return () => observer.disconnect();
+  }, []);
+
+  // Keep the board and directional controls together on short phone screens.
+  const width = size.height < size.width + 300 ? Math.min(size.width, 390) : size.width;
+  const scale = Math.min(1, size.height / (width + 300));
+
+  return (
+    <div className="fixed inset-x-0 top-0 z-50 flex h-dvh flex-col bg-background pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
+      <header className="shrink-0 border-b border-border bg-card">
+        <div className="flex h-11 items-center gap-2 px-2">
+          <button className="btn-ghost !p-2" aria-label="Volver al menú principal de Barro CB" onClick={onClose}>
+            <ArrowLeft className="w-5 h-5" />
+          </button>
+          <h1 className="font-bold text-sm">Barro Snake CB</h1>
+        </div>
+      </header>
+      <div ref={areaRef} className="relative min-h-0 flex-1 overflow-hidden">
+        <iframe
+          src="https://society-snake-social.lovable.app"
+          title="Barro Snake CB · Elegir socio y jugar"
+          className="absolute top-0 border-0 origin-top-left"
+          style={{ width, height: size.height / scale, left: (size.width - width * scale) / 2, transform: `scale(${scale})` }}
+          allow="fullscreen"
+        />
+      </div>
+    </div>
+  );
+}
+
 function AppHome() {
   const [tab, setTab] = useState<Tab | null>(null);
   const [snakeOpen, setSnakeOpen] = useState(false);
@@ -196,26 +237,7 @@ function AppHome() {
 
   if (snakeOpen) {
     return (
-      <div className="fixed inset-0 z-50 flex flex-col bg-background">
-        <header className="shrink-0 border-b border-border bg-card pt-[env(safe-area-inset-top)]">
-          <div className="flex items-center gap-3 px-4 py-3">
-            <button
-              className="btn-ghost !p-2"
-              aria-label="Volver al menú principal de Barro CB"
-              onClick={() => { setSnakeOpen(false); setTab(null); }}
-            >
-              <ArrowLeft className="w-5 h-5" />
-            </button>
-            <h1 className="font-bold text-lg">Barro Snake CB</h1>
-          </div>
-        </header>
-        <iframe
-          src="https://society-snake-social.lovable.app"
-          title="Barro Snake CB · Elegir socio y jugar"
-          className="min-h-0 w-full flex-1 border-0"
-          allow="fullscreen"
-        />
-      </div>
+      <SnakeGame onClose={() => { setSnakeOpen(false); setTab(null); }} />
     );
   }
 
