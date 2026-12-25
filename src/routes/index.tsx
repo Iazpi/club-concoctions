@@ -273,10 +273,8 @@ function AppHome() {
             <h2 className="text-xl font-semibold">Entretenimiento</h2>
             <a
               href="https://society-snake-social.lovable.app"
-              target="_blank"
-              rel="noopener noreferrer"
               className="group flex flex-col items-center gap-3 rounded-xl border border-border bg-muted/40 p-6 transition-colors hover:bg-muted/70 focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-4"
-              aria-label="Jugar a Society Snake Social (se abre en una pestaña nueva)"
+              aria-label="Jugar a Society Snake Social"
             >
               <span className="transition-transform group-hover:scale-110" aria-hidden="true">
                 <CopperIcon icon={<Gamepad2 className="w-16 h-16" strokeWidth={1.5} />} />
@@ -284,7 +282,7 @@ function AppHome() {
               <span className="font-semibold text-lg">Society Snake Social</span>
               <span className="text-sm text-muted-foreground">El juego de Snake de Barro CB</span>
               <span className="btn-primary">Jugar</span>
-              <span className="text-xs text-muted-foreground">Se abre en una pestaña nueva</span>
+              <span className="text-xs text-muted-foreground">Se abre aquí. Usa «Atrás» para volver a Barro CB.</span>
             </a>
           </section>
         ) : (
