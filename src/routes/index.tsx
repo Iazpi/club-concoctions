@@ -15,7 +15,7 @@ import { StockBodega } from "@/components/StockBodega";
 import { CopperIcon } from "@/components/CopperIcon";
 import { Snowfall, ChristmasDecor, SantaHat } from "@/components/ChristmasTheme";
 import { getSeason } from "@/lib/season";
-import { ArrowLeft, History as HistoryIcon, ListOrdered, Trophy, RefreshCw, CalendarCheck, ShoppingCart, CreditCard, Warehouse } from "lucide-react";
+import { ArrowLeft, History as HistoryIcon, ListOrdered, Trophy, RefreshCw, CalendarCheck, ShoppingCart, CreditCard, Warehouse, Gamepad2 } from "lucide-react";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -38,7 +38,7 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-type Tab = "eventos" | "historico" | "mvp" | "tarifa" | "reservas" | "compra" | "tpv" | "stock";
+type Tab = "eventos" | "historico" | "mvp" | "tarifa" | "reservas" | "compra" | "tpv" | "stock" | "entretenimiento";
 
 function ToastingGlasses({ className }: { className?: string }) {
   return (
@@ -116,6 +116,12 @@ const APPS: { id: Tab; label: string; icon: React.ReactNode; subtitle: string }[
     label: "TARIFA",
     subtitle: "Lista de precios",
     icon: <ListOrdered className="w-16 h-16 sm:w-20 sm:h-20" strokeWidth={1.5} />,
+  },
+  {
+    id: "entretenimiento",
+    label: "ENTRETENIMIENTO",
+    subtitle: "Juegos y ocio",
+    icon: <Gamepad2 className="w-16 h-16 sm:w-20 sm:h-20" strokeWidth={1.5} />,
   },
 ];
 
@@ -262,6 +268,16 @@ function AppHome() {
           <StockBodega />
         ) : tab === "tpv" ? (
           <Tpv onClose={() => setTab(null)} />
+        ) : tab === "entretenimiento" ? (
+          <section className="card-base p-8 text-center space-y-4">
+            <div className="flex justify-center" aria-hidden="true">
+              <CopperIcon icon={<Gamepad2 className="w-16 h-16" strokeWidth={1.5} />} />
+            </div>
+            <h2 className="text-xl font-semibold">Entretenimiento</h2>
+            <p className="text-sm text-muted-foreground">
+              Este espacio está preparado para añadir juegos y actividades del club.
+            </p>
+          </section>
         ) : (
           <Launcher onOpen={setTab} />
         )}
