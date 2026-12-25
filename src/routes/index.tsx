@@ -175,6 +175,7 @@ function PinGate({ onOk }: { onOk: () => void }) {
 
 function AppHome() {
   const [tab, setTab] = useState<Tab | null>(null);
+  const [snakeOpen, setSnakeOpen] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const event = useStore((s) =>
     openId ? s.events.find((e) => e.id === openId) ?? null : null,
@@ -192,6 +193,31 @@ function AppHome() {
   };
 
   const season = useSeason();
+
+  if (snakeOpen) {
+    return (
+      <div className="fixed inset-0 z-50 flex flex-col bg-background">
+        <header className="shrink-0 border-b border-border bg-card pt-[env(safe-area-inset-top)]">
+          <div className="flex items-center gap-3 px-4 py-3">
+            <button
+              className="btn-ghost !p-2"
+              aria-label="Volver al menú principal de Barro CB"
+              onClick={() => { setSnakeOpen(false); setTab(null); }}
+            >
+              <ArrowLeft className="w-5 h-5" />
+            </button>
+            <h1 className="font-bold text-lg">Barro Snake CB</h1>
+          </div>
+        </header>
+        <iframe
+          src="https://society-snake-social.lovable.app"
+          title="Barro Snake CB · Elegir socio y jugar"
+          className="min-h-0 w-full flex-1 border-0"
+          allow="fullscreen"
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen">
@@ -269,21 +295,17 @@ function AppHome() {
         ) : tab === "tpv" ? (
           <Tpv onClose={() => setTab(null)} />
         ) : tab === "entretenimiento" ? (
-          <section className="card-base p-8 text-center space-y-4">
-            <h2 className="text-xl font-semibold">Entretenimiento</h2>
-            <a
-              href="https://society-snake-social.lovable.app"
-              className="group flex flex-col items-center gap-3 rounded-xl border border-border bg-muted/40 p-6 transition-colors hover:bg-muted/70 focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-4"
-              aria-label="Jugar a Society Snake Social"
+          <section aria-label="Juegos" className="py-8 sm:py-12 flex justify-center">
+            <button
+              onClick={() => setSnakeOpen(true)}
+              className="group flex flex-col items-center gap-4 rounded-xl px-8 py-6 focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-4"
+              aria-label="Jugar a Barro Snake CB"
             >
-              <span className="transition-transform group-hover:scale-110" aria-hidden="true">
-                <CopperIcon icon={<Gamepad2 className="w-16 h-16" strokeWidth={1.5} />} />
+              <span className="text-8xl leading-none transition-transform group-hover:scale-110 group-active:scale-95" aria-hidden="true">
+                🐍
               </span>
-              <span className="font-semibold text-lg">Society Snake Social</span>
-              <span className="text-sm text-muted-foreground">El juego de Snake de Barro CB</span>
-              <span className="btn-primary">Jugar</span>
-              <span className="text-xs text-muted-foreground">Se abre aquí. Usa «Atrás» para volver a Barro CB.</span>
-            </a>
+              <span className="font-semibold text-lg">Barro Snake CB</span>
+            </button>
           </section>
         ) : (
           <Launcher onOpen={setTab} />
