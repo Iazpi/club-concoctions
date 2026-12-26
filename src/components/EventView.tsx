@@ -73,6 +73,7 @@ export function EventView({ event }: { event: Event }) {
   // Detect shared consumptions: flagged as shared AND actually split (unit
   // price below the full product price)
   const isShared = (c: Consumption) => {
+    if (c.expenseName) return c.shared === true;
     const p = getProduct(c.productId);
     if (!p) return false;
     const splitPrice = c.unitPrice < p.socio && c.unitPrice < p.noSocio;
@@ -303,11 +304,12 @@ export function EventView({ event }: { event: Event }) {
                     const shared = g.shared;
                     return (
                       <li key={g.key} className="flex items-center justify-between gap-2">
-                        <span className="truncate flex items-center gap-1.5">
+                        <span className={c.expenseName ? "min-w-0 flex-1 flex flex-wrap items-center gap-1.5" : "truncate flex items-center gap-1.5"}>
                           {shared && (
                             <Users className="w-3.5 h-3.5 text-info shrink-0" />
                           )}
-                          {p?.name ?? c.productId}
+                          {c.expenseName ?? p?.name ?? c.productId}
+                          {c.expenseName && <span className="text-xs text-muted-foreground">· sociedad</span>}
                           {shared && (
                             <span className="text-xs text-muted-foreground">· compartida</span>
                           )}
@@ -316,10 +318,13 @@ export function EventView({ event }: { event: Event }) {
                           {!event.closed && (
                             <button
                               className="btn-ghost !p-1"
+                              aria-label={c.expenseName ? `Quitar gasto ${c.expenseName}` : `Quitar ${p?.name ?? c.productId}`}
                               onClick={() =>
-                                shared
+                                (shared || !!c.expenseName)
                                   ? (confirm(
-                                      g.units > 1
+                                      c.expenseName
+                                        ? `Se quitará el gasto "${c.expenseName}" de todas las cuentas a las que se asignó. ¿Continuar?`
+                                        : g.units > 1
                                         ? `Se quitará la última de las ${g.units} repartidas, para todos los que la compartan. ¿Continuar?`
                                         : `Esta consumición está repartida entre varios. Se eliminará para todos los que la compartan. ¿Continuar?`,
                                     ) && removeSharedGroup(event.id, c.id))
@@ -330,7 +335,7 @@ export function EventView({ event }: { event: Event }) {
                             </button>
                           )}
                           <span className="w-6 text-center font-medium">{g.units}</span>
-                          {!event.closed && (
+                          {!event.closed && !c.expenseName && (
                             <button
                               className="btn-ghost !p-1"
                               onClick={() => {

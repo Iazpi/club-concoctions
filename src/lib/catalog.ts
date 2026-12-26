@@ -6,7 +6,7 @@ export type Category =
   | "COMBINADOS"
   | "CAVA / CHAMPAGNE"
   | "APERITIVOS"
-  | "COMIDAS Y CENAS";
+  | "OTROS";
 
 export interface Product {
   id: string;
@@ -65,7 +65,7 @@ export const PRODUCTS: Product[] = [
   p("frutos", "Frutos secos (ración)", "APERITIVOS", 0.5, 1.5, "Mezcladitos"),
   p("encurtidos", "Encurtidos (ración)", "APERITIVOS", 0.5, 1.5),
 
-  p("comensal", "Servicio por comensal", "COMIDAS Y CENAS", 1, 1),
+  p("comensal", "Servicio por comensal", "OTROS", 1, 1),
 ];
 
 export const CATEGORIES: Category[] = [
@@ -76,7 +76,7 @@ export const CATEGORIES: Category[] = [
   "COMBINADOS",
   "CAVA / CHAMPAGNE",
   "APERITIVOS",
-  "COMIDAS Y CENAS",
+  "OTROS",
 ];
 
 export const CLEANING_COST = 24;
@@ -112,7 +112,12 @@ export const setActiveProducts = (list: Product[]) => {
 };
 export const getActiveProducts = () => ACTIVE_PRODUCTS;
 
-export const getProduct = (id: string) => ACTIVE_PRODUCTS.find((x) => x.id === id);
+export const normalizeProduct = (product: Product): Product =>
+  String(product.category) === "COMIDAS Y CENAS" ? { ...product, category: "OTROS" } : product;
+export const getProduct = (id: string) => {
+  const product = ACTIVE_PRODUCTS.find((x) => x.id === id);
+  return product ? normalizeProduct(product) : undefined;
+};
 export const price = (prod: Product, socio: boolean) => (socio ? prod.socio : prod.noSocio);
 export const fmt = (n: number) => `${n.toFixed(2).replace(".", ",")} €`;
 

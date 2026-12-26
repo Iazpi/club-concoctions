@@ -31,11 +31,13 @@ export function History() {
   const stats = useMemo(() => {
     if (!activeMonth) return null;
     const byProduct = new Map<string, { qty: number; revenue: number }>();
+    const expenseNames = new Map<string, string>();
     let totalRevenue = 0;
     let totalQty = 0;
     for (const e of events) {
       for (const c of e.consumptions) {
         if (monthKey(c.ts) !== activeMonth) continue;
+        if (c.expenseName) expenseNames.set(c.productId, c.expenseName);
         const cur = byProduct.get(c.productId) ?? { qty: 0, revenue: 0 };
         cur.qty += c.qty;
         cur.revenue += c.qty * c.unitPrice;
@@ -44,15 +46,16 @@ export function History() {
         totalRevenue += c.qty * c.unitPrice;
       }
     }
-    const byCategory = new Map<Category, { qty: number; revenue: number; items: { id: string; qty: number; revenue: number }[] }>();
+    const byCategory = new Map<Category, { qty: number; revenue: number; items: { id: string; name: string; qty: number; revenue: number }[] }>();
     CATEGORIES.forEach((c) => byCategory.set(c, { qty: 0, revenue: 0, items: [] }));
     byProduct.forEach((v, pid) => {
       const p = getProduct(pid);
-      if (!p) return;
-      const bucket = byCategory.get(p.category)!;
+      const expenseName = expenseNames.get(pid);
+      if (!p && !expenseName) return;
+      const bucket = byCategory.get(expenseName ? "OTROS" : p!.category)!;
       bucket.qty += v.qty;
       bucket.revenue += v.revenue;
-      bucket.items.push({ id: pid, qty: v.qty, revenue: v.revenue });
+      bucket.items.push({ id: pid, name: expenseName ?? p!.name, qty: v.qty, revenue: v.revenue });
     });
     byCategory.forEach((v) => v.items.sort((a, b) => b.qty - a.qty));
     return { totalRevenue, totalQty, byCategory };
@@ -112,7 +115,7 @@ export function History() {
                   const p = getProduct(it.id);
                   return (
                     <li key={it.id} className="flex items-center justify-between">
-                      <span className="truncate">{p?.name}</span>
+                      <span className="truncate">{it.name}</span>
                       <span className="shrink-0 tabular-nums text-muted-foreground">
                         <span className="font-semibold text-foreground">{it.qty}</span> · {fmt(it.revenue)}
                       </span>

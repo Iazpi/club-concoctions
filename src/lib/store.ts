@@ -1,9 +1,10 @@
 import { useSyncExternalStore } from "react";
+import { splitExpense, type ExpenseMode } from "@/lib/other-expenses";
 import { getSharedState, saveSharedState } from "@/lib/shared-state.functions";
 
 export const PIN_KEY = "barro-club-pin";
 export const getClubPin = () => "open";
-import { PRODUCTS, setActiveProducts, getProduct, price, type Category, type Product } from "@/lib/catalog";
+import { PRODUCTS, setActiveProducts, getProduct, price, normalizeProduct, type Category, type Product } from "@/lib/catalog";
 
 
 export interface Attendee {
@@ -14,6 +15,7 @@ export interface Attendee {
 }
 
 export interface Consumption {
+  expenseName?: string; // gasto fuera de tarifa pagado por la sociedad
   id: string;
   attendeeId: string;
   productId: string;
@@ -346,6 +348,24 @@ export function addSharedConsumption(
   }));
 }
 
+// Gastos pagados por la sociedad: una parte exacta en céntimos por asistente.
+export function addOtherExpense(eventId: string, name: string, attendeeIds: string[], amount: number, mode: ExpenseMode) {
+  const event = state.events.find((e) => e.id === eventId);
+  if (!event || event.closed || !name.trim()) return;
+  const ids = [...new Set(attendeeIds)].filter((id) => event.attendees.some((a) => a.id === id));
+  const shares = splitExpense(amount, ids.length, mode);
+  if (!shares.length) return;
+  const groupId = uid();
+  const ts = Date.now();
+  updateEvent(eventId, (e) => ({
+    ...e,
+    consumptions: [...e.consumptions, ...ids.map((attendeeId, index) => ({
+      id: uid(), attendeeId, productId: `expense-${groupId}`, expenseName: name.trim(),
+      unitPrice: shares[index]!, qty: 1, ts, shared: ids.length > 1, groupId,
+    }))],
+  }));
+}
+
 // Removes every part of a shared item (all attendees involved)
 export function removeSharedGroup(eventId: string, consId: string) {
   updateEvent(eventId, (e) => {
@@ -405,7 +425,8 @@ export function setApplyServiceFee(eventId: string, v: boolean) {
 
 // ---- Productos (tarifa editable, compartida en la nube) ----
 export function useProducts(): Product[] {
-  return useStore((s) => s.products ?? PRODUCTS);
+  const products = useStore((s) => s.products ?? PRODUCTS);
+  return products.map(normalizeProduct);
 }
 
 function setProducts(list: Product[]) {

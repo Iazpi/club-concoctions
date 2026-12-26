@@ -1,8 +1,9 @@
 import { useMemo, useState } from "react";
 import { CATEGORIES, SHAREABLE_IDS, price, fmt, type Product } from "@/lib/catalog";
 import type { Attendee, Event } from "@/lib/store";
-import { addConsumption, addSharedConsumption, useProducts } from "@/lib/store";
+import { addConsumption, addSharedConsumption, addOtherExpense, useProducts } from "@/lib/store";
 
+import { parseExpenseAmount, splitExpense, type ExpenseMode } from "@/lib/other-expenses";
 import { Card, Chip } from "@/components/ui";
 import { Check, X } from "lucide-react";
 
@@ -87,6 +88,7 @@ export function AddConsumptionSheet({
         </div>
 
         <div className="overflow-y-auto p-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
+          {!q && cat === "OTROS" && <OtherExpenseForm event={event} attendee={attendee} />}
           {list.map((p) => {
             const active = pulseId === p.id;
             const shareable = SHAREABLE_IDS.has(p.id);
@@ -113,7 +115,7 @@ export function AddConsumptionSheet({
               </button>
             );
           })}
-          {list.length === 0 && (
+          {list.length === 0 && (q || cat !== "OTROS") && (
             <p className="col-span-full text-center text-sm text-muted-foreground py-8">
               Sin resultados.
             </p>
@@ -250,5 +252,58 @@ export function ShareDialog({
         </div>
       </Card>
     </div>
+  );
+}
+
+function OtherExpenseForm({ event, attendee }: { event: Event; attendee: Attendee }) {
+  const [name, setName] = useState("");
+  const [text, setText] = useState("");
+  const [mode, setMode] = useState<ExpenseMode>("total");
+  const [ids, setIds] = useState<string[]>([attendee.id]);
+  const [added, setAdded] = useState(false);
+  const amount = parseExpenseAmount(text);
+  const shares = splitExpense(amount, ids.length, mode);
+  const valid = name.trim().length > 0 && shares.length > 0;
+  const toggle = (id: string) => setIds((prev) => prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]);
+  return (
+    <form className="col-span-full space-y-3 rounded-lg border border-border p-3" onSubmit={(e) => {
+      e.preventDefault();
+      if (!valid) return;
+      addOtherExpense(event.id, name, ids, amount, mode);
+      setName(""); setText(""); setAdded(true);
+    }}>
+      <h3 className="font-semibold">Gasto fuera de tarifa</h3>
+      <p className="text-xs text-muted-foreground">Pagado por la sociedad. Cada persona saldará su parte con la sociedad.</p>
+      <label className="block text-sm">Concepto
+        <input className="input-base mt-1" value={name} onChange={(e) => { setName(e.target.value); setAdded(false); }} placeholder="Ej. Comida encargada" required />
+      </label>
+      <label className="block text-sm">Tipo de importe
+        <select className="input-base mt-1" value={mode} onChange={(e) => setMode(e.target.value as ExpenseMode)}>
+          <option value="total">Importe total a repartir</option>
+          <option value="per-person">Importe por persona</option>
+        </select>
+      </label>
+      <label className="block text-sm">Importe (€)
+        <input className="input-base mt-1" inputMode="decimal" value={text} onChange={(e) => { setText(e.target.value); setAdded(false); }} placeholder="0,00" required />
+      </label>
+      <div className="flex items-center justify-between gap-2 text-sm">
+        <span className="font-medium">Asignar a</span>
+        <button type="button" className="chip bg-muted text-muted-foreground" onClick={() => setIds(ids.length === event.attendees.length ? [] : event.attendees.map((a) => a.id))}>
+          {ids.length === event.attendees.length ? "Ninguno" : "Todos"}
+        </button>
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        {event.attendees.map((a) => <label key={a.id} className="flex items-center gap-2 text-sm min-w-0">
+          <input type="checkbox" checked={ids.includes(a.id)} onChange={() => toggle(a.id)} className="shrink-0" />
+          <span className="truncate">{a.name}</span>
+        </label>)}
+      </div>
+      {shares.length > 0 && <div className="text-sm rounded-lg bg-muted p-2 space-y-1">
+        <p>Total: <strong>{fmt(shares.reduce((sum, n) => sum + n, 0))}</strong> · {ids.length} personas</p>
+        {ids.map((id, i) => <p key={id} className="flex justify-between gap-2"><span>{event.attendees.find((a) => a.id === id)?.name}</span><span>{fmt(shares[i]!)}</span></p>)}
+      </div>}
+      <button className="btn-primary w-full disabled:opacity-50" disabled={!valid}>Añadir gasto</button>
+      {added && <p role="status" className="text-sm text-primary">Gasto añadido a las cuentas seleccionadas.</p>}
+    </form>
   );
 }
