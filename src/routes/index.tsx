@@ -187,12 +187,14 @@ function SnakeGame({ onClose }: { onClose: () => void }) {
     return () => observer.disconnect();
   }, []);
 
-  // Keep the board and directional controls together on short phone screens.
-  const width = size.height < size.width + 300 ? Math.min(size.width, 390) : size.width;
-  const scale = Math.min(1, size.height / (width + 300));
+  // The embedded game caps its board at 420px and needs 300px for its
+  // heading and controls. Compensate the frame width when scaling so we
+  // don't shrink both the game and its available horizontal space.
+  const scale = Math.min(1, Math.max(1, size.height) / 720);
+  const width = Math.min(size.width / scale, 492);
 
   return (
-    <div className="fixed inset-x-0 top-0 z-50 flex h-dvh flex-col bg-background pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
+    <div className="fixed inset-x-0 top-0 z-50 flex h-dvh flex-col bg-background pb-[env(safe-area-inset-bottom)]">
       <header className="shrink-0 border-b border-border bg-card">
         <div className="flex h-11 items-center gap-2 px-2">
           <button className="btn-ghost !p-2" aria-label="Volver al menú principal de Barro CB" onClick={onClose}>
