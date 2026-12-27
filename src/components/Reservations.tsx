@@ -4,6 +4,8 @@ import {
   useReservations,
   addReservation,
   setReservationStatus,
+  requestReservationCancel,
+  resolveReservationCancel,
   deleteReservation,
   slotsOverlap,
   SLOT_LABEL,
@@ -12,6 +14,7 @@ import {
 } from "@/lib/store";
 import { SOCIOS } from "@/lib/catalog";
 import { canSubmitReservation } from "@/lib/reservation-request";
+import { canRequestCancellation, isActiveReservation } from "@/lib/reservation-cancel";
 import { Card, Input } from "@/components/ui";
 import {
   ChevronLeft,
@@ -48,7 +51,9 @@ export function Reservations() {
   const [tab, setTab] = useState<Tab>("calendario");
   const [selected, setSelected] = useState<string>(iso(new Date()));
   const reservations = useReservations();
-  const pending = reservations.filter((r) => r.status === "pendiente").length;
+  const pending = reservations.filter(
+    (r) => r.status === "pendiente" || (isActiveReservation(r) && r.cancelRequest),
+  ).length;
 
   return (
     <div className="space-y-5">
@@ -107,7 +112,7 @@ function useDayInfo() {
   return useMemo(() => {
     const map = new Map<string, Reservation[]>();
     for (const r of reservations) {
-      if (r.status === "rechazada") continue;
+      if (!isActiveReservation(r)) continue;
       const list = map.get(r.date) ?? [];
       list.push(r);
       map.set(r.date, list);
@@ -213,7 +218,7 @@ function CalendarView({
                 ) : (
                   <Clock className="w-4 h-4 mt-0.5 text-info" />
                 )}
-                <div>
+                <div className="min-w-0 flex-1">
                   <p className="font-medium text-sm">
                     {SLOT_LABEL[r.slot]} ·{" "}
                     <span className={r.status === "aprobada" ? "text-destructive" : "text-info"}>
@@ -223,6 +228,7 @@ function CalendarView({
                   <p className="text-muted-foreground text-sm">
                     {r.name} {r.surname} — {r.reason}
                   </p>
+                  <CancelRequest r={r} />
                 </div>
               </li>
             ))}
@@ -232,6 +238,92 @@ function CalendarView({
           Solicitar este día
         </button>
       </Card>
+    </div>
+  );
+}
+
+function CancelRequest({ r }: { r: Reservation }) {
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState("");
+  const who = `${r.name} ${r.surname}`.trim();
+
+  if (r.cancelRequest) {
+    const motivo = r.cancelRequest.reason ? `\n📝 Motivo: ${r.cancelRequest.reason}` : "";
+    return (
+      <div className="mt-2 space-y-2">
+        <p className="text-sm font-medium text-info">
+          Cancelación pendiente
+          {r.cancelRequest.reason && (
+            <span className="font-normal text-muted-foreground"> — {r.cancelRequest.reason}</span>
+          )}
+        </p>
+        <p className="text-xs text-muted-foreground">
+          La reserva sigue en pie hasta que el administrador acepte la cancelación.
+        </p>
+        <a
+          className="btn-primary w-full justify-center text-sm py-2"
+          style={{ background: "#25D366", color: "#fff" }}
+          href={waLink(
+            WA_RESERVAS,
+            `Hola, quiero cancelar una reserva en Barro CB:\n📅 ${prettyDate(r.date)} (${SLOT_LABEL[r.slot]})\n👤 ${who}\n🎉 ${r.reason}${motivo}\n\nAcepta o rechaza la cancelación aquí: https://club-concoctions.lovable.app\n(Reservas → Administrador)\n\nGracias.`,
+          )}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Avisar al administrador por WhatsApp
+        </a>
+      </div>
+    );
+  }
+
+  if (!canRequestCancellation(r)) return null;
+
+  if (!open) {
+    return (
+      <div className="mt-2">
+        {r.cancelRejectedAt && (
+          <p className="mb-1 text-xs text-muted-foreground">
+            El administrador rechazó la cancelación; la reserva se mantiene.
+          </p>
+        )}
+        <button
+          className="text-sm font-medium text-destructive underline underline-offset-2"
+          onClick={() => setOpen(true)}
+        >
+          Solicitar cancelación
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-2 space-y-2 rounded-lg border border-border/70 bg-white/40 p-3">
+      <p className="text-sm font-medium">¿Solicitar la cancelación de esta reserva?</p>
+      <label htmlFor={`cancel-reason-${r.id}`} className="text-xs text-muted-foreground">
+        Motivo (opcional)
+      </label>
+      <Input
+        id={`cancel-reason-${r.id}`}
+        placeholder="Ej. No podemos asistir"
+        value={reason}
+        maxLength={200}
+        onChange={(e) => setReason(e.target.value)}
+      />
+      <div className="flex gap-2">
+        <button
+          className="btn-primary flex-1 justify-center text-sm py-2"
+          onClick={() => {
+            requestReservationCancel(r.id, reason);
+            setOpen(false);
+            setReason("");
+          }}
+        >
+          Sí, solicitar
+        </button>
+        <button className="btn-ghost flex-1 justify-center text-sm py-2" onClick={() => setOpen(false)}>
+          No, mantener
+        </button>
+      </div>
     </div>
   );
 }
@@ -259,7 +351,7 @@ function RequestForm({
   const [reason, setReason] = useState("");
   const [sent, setSent] = useState(false);
 
-  const dayRes = reservations.filter((r) => r.date === date && r.status !== "rechazada");
+  const dayRes = reservations.filter((r) => r.date === date && isActiveReservation(r));
   const blockedBy = dayRes.find((r) => r.status === "aprobada" && slotsOverlap(r.slot, slot));
   const pendingClash = dayRes.find((r) => r.status === "pendiente" && slotsOverlap(r.slot, slot));
 
@@ -406,6 +498,7 @@ function AdminPanel() {
   }
 
   const pending = reservations.filter((r) => r.status === "pendiente");
+  const cancellations = reservations.filter((r) => isActiveReservation(r) && r.cancelRequest);
   const resolved = [...reservations]
     .filter((r) => r.status !== "pendiente")
     .sort((a, b) => (b.resolvedAt ?? 0) - (a.resolvedAt ?? 0));
@@ -448,6 +541,44 @@ function AdminPanel() {
       </Card>
 
       <Card className="p-4">
+        <h3 className="font-semibold mb-3">Cancelaciones pendientes ({cancellations.length})</h3>
+        {cancellations.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No hay cancelaciones pendientes.</p>
+        ) : (
+          <ul className="space-y-3">
+            {cancellations.map((r) => (
+              <li key={r.id} className="rounded-xl border border-border/70 bg-white/30 p-3">
+                <p className="font-semibold">
+                  {r.name} {r.surname}
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  {prettyDate(r.date)} · {SLOT_LABEL[r.slot]}
+                </p>
+                <p className="text-sm mt-1">{r.reason}</p>
+                <p className="text-sm mt-1 text-muted-foreground">
+                  Motivo de la cancelación: {r.cancelRequest?.reason || "sin indicar"}
+                </p>
+                <div className="flex gap-2 mt-3">
+                  <button
+                    className="btn-primary flex-1 justify-center"
+                    onClick={() => resolveReservationCancel(r.id, true)}
+                  >
+                    <Check className="w-4 h-4" /> Aceptar cancelación
+                  </button>
+                  <button
+                    className="btn-ghost flex-1 justify-center text-destructive"
+                    onClick={() => resolveReservationCancel(r.id, false)}
+                  >
+                    <X className="w-4 h-4" /> Mantener reserva
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
+
+      <Card className="p-4">
         <h3 className="font-semibold mb-3">Histórico de reservas</h3>
         {resolved.length === 0 ? (
           <p className="text-sm text-muted-foreground">Todavía no hay reservas resueltas.</p>
@@ -460,7 +591,7 @@ function AdminPanel() {
                     r.status === "aprobada" ? "bg-destructive text-destructive-foreground" : "bg-muted text-muted-foreground"
                   }`}
                 >
-                  {r.status === "aprobada" ? "Aprobada" : "Rechazada"}
+                  {r.status === "aprobada" ? "Aprobada" : r.status === "cancelada" ? "Cancelada" : "Rechazada"}
                 </span>
                 <span className="flex-1 min-w-0 truncate">
                   {prettyDate(r.date)} · {r.name} {r.surname} — {r.reason}

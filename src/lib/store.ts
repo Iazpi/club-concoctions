@@ -1,3 +1,4 @@
+import { withCancelRequest, withCancelResolved } from "@/lib/reservation-cancel";
 import { useSyncExternalStore } from "react";
 import { splitExpense, type ExpenseMode } from "@/lib/other-expenses";
 import { getSharedState, saveSharedState } from "@/lib/shared-state.functions";
@@ -39,7 +40,7 @@ export interface Event {
 }
 
 export type Slot = "manana" | "tarde" | "noche" | "completo";
-export type ReservationStatus = "pendiente" | "aprobada" | "rechazada";
+export type ReservationStatus = "pendiente" | "aprobada" | "rechazada" | "cancelada";
 
 export interface Reservation {
   id: string;
@@ -52,6 +53,10 @@ export interface Reservation {
   createdAt: number;
   resolvedAt?: number;
   adminNote?: string;
+  /** Petición de cancelación a la espera del administrador. */
+  cancelRequest?: { reason: string; requestedAt: number };
+  cancelRejectedAt?: number;
+  cancelReason?: string;
 }
 
 export type ShoppingCategory =
@@ -500,11 +505,38 @@ export function addReservation(r: Omit<Reservation, "id" | "status" | "createdAt
   return res.id;
 }
 
+function withStatus(r: Reservation, status: ReservationStatus): Reservation {
+  // Al rechazar una solicitud ya no queda nada que cancelar.
+  const { cancelRequest: _req, ...rest } = r;
+  const next = status === "rechazada" ? rest : r;
+  return { ...next, status, resolvedAt: Date.now() };
+}
+
 export function setReservationStatus(id: string, status: ReservationStatus) {
   state = {
     ...state,
     reservations: (state.reservations ?? []).map((r) =>
-      r.id === id ? { ...r, status, resolvedAt: Date.now() } : r,
+      r.id === id ? withStatus(r, status) : r,
+    ),
+  };
+  emit();
+}
+
+export function requestReservationCancel(id: string, reason: string) {
+  state = {
+    ...state,
+    reservations: (state.reservations ?? []).map((r) =>
+      r.id === id ? withCancelRequest(r, reason, Date.now()) : r,
+    ),
+  };
+  emit();
+}
+
+export function resolveReservationCancel(id: string, accept: boolean) {
+  state = {
+    ...state,
+    reservations: (state.reservations ?? []).map((r) =>
+      r.id === id ? withCancelResolved(r, accept, Date.now()) : r,
     ),
   };
   emit();
