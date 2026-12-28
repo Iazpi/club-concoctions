@@ -1,4 +1,5 @@
 import { waLink, WA_COMPRAS } from "@/lib/whatsapp";
+import { shoppingMessage } from "@/lib/shopping-message";
 import { useMemo, useState } from "react";
 import {
   useShopping,
@@ -160,6 +161,7 @@ function TabBtn({
 }
 
 function AddForm({ list }: { list: ShoppingListKind }) {
+  const items = useShopping();
   const [name, setName] = useState("");
   const suggestions = useMemo(() => searchProvider(list, name, 8), [list, name]);
 
@@ -178,9 +180,7 @@ function AddForm({ list }: { list: ShoppingListKind }) {
     setJustAdded((prev) => [...prev, v]);
   };
   const [justAdded, setJustAdded] = useState<string[]>([]);
-  const waText = `Hola, he añadido a la lista de la compra (${LIST_LABEL[list]}) de Barro CB:\n${justAdded
-    .map((n) => `• ${n}`)
-    .join("\n")}\n\nGracias.`;
+  const waText = shoppingMessage(justAdded, items);
 
   return (
     <Card className="p-3 space-y-2">
