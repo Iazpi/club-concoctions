@@ -221,7 +221,7 @@ function CalendarView({
                 <div className="min-w-0 flex-1">
                   <p className="font-medium text-sm">
                     {SLOT_LABEL[r.slot]} ·{" "}
-                    <span className={r.status === "aprobada" ? "text-destructive" : "text-info"}>
+                    <span className={r.status === "aprobada" ? "text-socio" : "text-info"}>
                       {r.status === "aprobada" ? "Aprobada" : "Pendiente de aprobación"}
                     </span>
                   </p>
@@ -588,7 +588,7 @@ function AdminPanel() {
               <li key={r.id} className="flex items-center gap-2 text-sm rounded-lg border-b border-border/50 py-2">
                 <span
                   className={`chip ${
-                    r.status === "aprobada" ? "bg-destructive text-destructive-foreground" : "bg-muted text-muted-foreground"
+                    r.status === "aprobada" ? "bg-socio/10 text-socio" : "bg-muted text-muted-foreground"
                   }`}
                 >
                   {r.status === "aprobada" ? "Aprobada" : r.status === "cancelada" ? "Cancelada" : "Rechazada"}
