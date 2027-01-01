@@ -19,6 +19,7 @@ export type Database = {
           id: string
           pin: string
         }
+        ComputedFields: never
         Insert: {
           id: string
           pin: string
@@ -32,17 +33,18 @@ export type Database = {
       shared_state: {
         Row: {
           id: string
-          state: Json
+          state: NonNullable<Json>
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           id: string
-          state?: Json
+          state?: NonNullable<Json>
           updated_at?: string
         }
         Update: {
           id?: string
-          state?: Json
+          state?: NonNullable<Json>
           updated_at?: string
         }
         Relationships: []
