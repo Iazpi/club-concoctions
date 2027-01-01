@@ -1,6 +1,7 @@
 import { withCancelRequest, withCancelResolved } from "@/lib/reservation-cancel";
 import { useSyncExternalStore } from "react";
 import { splitExpense, type ExpenseMode } from "@/lib/other-expenses";
+import { withCleaningExemption } from "@/lib/cleaning";
 import { getSharedState, saveSharedState } from "@/lib/shared-state.functions";
 
 export const PIN_KEY = "barro-club-pin";
@@ -13,6 +14,7 @@ export interface Attendee {
   name: string;
   socio: boolean;
   paid?: boolean;
+  cleaningExempt?: boolean;
 }
 
 export interface Consumption {
@@ -414,6 +416,10 @@ export function removeConsumption(eventId: string, consId: string) {
 
 export function setSplitCleaning(eventId: string, v: boolean) {
   updateEvent(eventId, (e) => ({ ...e, splitCleaning: v }));
+}
+
+export function setAttendeeCleaningExempt(eventId: string, attendeeId: string, exempt: boolean) {
+  updateEvent(eventId, (e) => withCleaningExemption(e, attendeeId, exempt));
 }
 
 export function setEventClosed(eventId: string, v: boolean) {

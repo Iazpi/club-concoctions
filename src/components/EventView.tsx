@@ -9,7 +9,9 @@ import {
   removeSharedGroup,
   setEventClosed,
   deleteEvent,
+  setAttendeeCleaningExempt,
 } from "@/lib/store";
+import { cleaningShares } from "@/lib/cleaning";
 import { groupLines } from "@/lib/consumption-groups";
 import { AUTO_COLLAPSE_MS, attendeesWithAdditions, unitsByAttendee } from "@/lib/auto-collapse";
 import { getProduct, fmt, CLEANING_COST, SHAREABLE_IDS, SOCIOS, type Product } from "@/lib/catalog";
@@ -88,10 +90,8 @@ export function EventView({ event }: { event: Event }) {
   });
 
 
-  const cleaningPer =
-    event.splitCleaning && event.attendees.length > 0
-      ? CLEANING_COST / event.attendees.length
-      : 0;
+  const cleaning = cleaningShares(event);
+  const cleaningPayers = event.attendees.filter((a) => !a.cleaningExempt).length;
 
   const grandTotal = totals.reduce((s, t) => s + t.subtotal, 0) + (event.splitCleaning ? CLEANING_COST : 0);
 
@@ -228,6 +228,7 @@ export function EventView({ event }: { event: Event }) {
 
       <div className="grid gap-3">
         {totals.map(({ a, items, subtotal }) => {
+          const cleaningPer = cleaning[a.id] ?? 0;
           const total = subtotal + cleaningPer;
           const open = openIds.has(a.id);
           return (
@@ -364,9 +365,35 @@ export function EventView({ event }: { event: Event }) {
 
 
               {event.splitCleaning && (
-                <div className="mt-2 pt-2 border-t border-border text-xs text-muted-foreground flex justify-between gap-3">
-                  <span>Parte limpieza ({fmt(CLEANING_COST)} repartido entre todos los asistentes)</span>
-                  <span className="shrink-0">{fmt(cleaningPer)}</span>
+                <div className="mt-2 pt-2 border-t border-border text-xs text-muted-foreground space-y-2">
+                  <div className="flex justify-between gap-3">
+                    <span>{a.cleaningExempt
+                      ? "Sin coste de limpieza"
+                      : `Parte limpieza (${fmt(CLEANING_COST)} repartido entre ${cleaningPayers} asistentes que pagan limpieza)`}</span>
+                    <span className="shrink-0">{fmt(cleaningPer)}</span>
+                  </div>
+                  {!event.closed && (
+                    <>
+                      <button
+                        className="btn-ghost !px-0 !py-1 text-primary disabled:opacity-50"
+                        aria-label={`${a.cleaningExempt ? "Incluir" : "Quitar"} limpieza ${a.cleaningExempt ? "a" : "de"} ${a.name}`}
+                        disabled={!a.cleaningExempt && cleaningPayers <= 1}
+                        onClick={() => {
+                          cancelCollapse(a.id);
+                          if (confirm(a.cleaningExempt
+                            ? `¿Incluir a ${a.name} en la limpieza? Los ${fmt(CLEANING_COST)} se repartirán de nuevo entre quienes la pagan, incluso en cuentas marcadas como pagadas.`
+                            : `¿Quitar la limpieza a ${a.name}? Los ${fmt(CLEANING_COST)} se repartirán entre los demás que la pagan, incluso en cuentas marcadas como pagadas. Sus consumiciones no cambian.`)) {
+                            setAttendeeCleaningExempt(event.id, a.id, !a.cleaningExempt);
+                          }
+                        }}
+                      >
+                        {a.cleaningExempt ? "Incluir en limpieza" : "Quitar limpieza"}
+                      </button>
+                      {!a.cleaningExempt && cleaningPayers <= 1 && (
+                        <p>Debe quedar al menos un asistente que pague los {fmt(CLEANING_COST)}.</p>
+                      )}
+                    </>
+                  )}
                 </div>
               )}
 
